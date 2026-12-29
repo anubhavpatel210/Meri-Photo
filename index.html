@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Photo Download</title>
+<meta name="description" content="Photos dekho aur free me download karo.">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111; color: #eee; }
+  h1 { text-align: center; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  figure { margin: 0; background: #222; border-radius: 8px; overflow: hidden; }
+  img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  a { display: block; text-align: center; padding: 10px; background: #2563eb; color: #fff; text-decoration: none; }
+  #msg { text-align: center; }
+</style>
+</head>
+<body>
+<h1>Photo Download</h1>
+<p id="msg">Photos load ho rahi hain...</p>
+<div id="grid"></div>
+<script>
+  // GitHub Pages ke address se username aur repo apne aap milte hain
+  const user = location.hostname.split(".")[0];
+  const repo = location.pathname.split("/")[1] || location.hostname;
+  const msg = document.getElementById("msg");
+  const grid = document.getElementById("grid");
+
+  fetch(`https://api.github.com/repos/${user}/${repo}/contents/photos`)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(files => {
+      const photos = files.filter(f => /\.(jpe?g|png|gif|webp)$/i.test(f.name));
+      msg.textContent = photos.length ? "" : "Abhi koi photo nahi hai.";
+      for (const f of photos) {
+        const src = "photos/" + encodeURIComponent(f.name);
+        const box = document.createElement("figure");
+        const img = document.createElement("img");
+        img.src = src; img.alt = f.name; img.loading = "lazy";
+        const link = document.createElement("a");
+        link.href = src; link.download = f.name; link.textContent = "Download";
+        box.append(img, link);
+        grid.append(box);
+      }
+    })
+    .catch(() => { msg.textContent = "Photos load nahi hui. Thodi der baad try karo."; });
+</script>
+</body>
+</html>
